@@ -30,13 +30,39 @@ def first_empty_filter(layer, maximum_bits):
     """For t=r+layer, find a precision ruling out all odd multipliers."""
     shift = 2 * layer
     initial = 1 << layer
-    inverse_tail = pow(right_factor(layer), -1, initial)
+    early = min(layer + 5, maximum_bits)
+    early_tail = right_factor(early)
+    inverse_tail = pow(early_tail, -1, initial)
     candidates = []
-    for head in range(initial // 2, initial):
+    last_failure = layer
+
+    def visit(head, depth, total):
+        nonlocal last_failure
+        if depth < layer:
+            for next_head in (2*head, 2*head+1):
+                contribution = (1 << depth) * harmonic(next_head, early - depth)
+                visit(next_head, depth + 1, total + contribution)
+            return
+
+        # The shared high prefix gives all the early left terms through layer bits.
         high_bits = head << (layer + 1)
-        low_bits = (left_factor(high_bits, shift, layer) * inverse_tail) % initial
-        candidates.extend((high_bits + low_bits, high_bits + initial + low_bits))
-    for bits in range(layer + 1, maximum_bits + 1):
+        low_bits = (total * inverse_tail) % initial
+        for middle in (0, initial):
+            q = high_bits + middle + low_bits
+            subtotal = total
+            for i in range(layer, early):
+                top = (q >> (shift - i)) if i < shift else (q << (i - shift)) - 1
+                subtotal += (1 << i) * harmonic(top, early - i)
+                if (subtotal - q * early_tail) % (1 << (i + 1)):
+                    last_failure = max(last_failure, i + 1)
+                    break
+            else:
+                candidates.append(q)
+
+    visit(1, 1, 1)
+    if not candidates:
+        return last_failure
+    for bits in range(early + 1, maximum_bits + 1):
         tail = right_factor(bits)
         modulus = 1 << bits
         candidates = [q for q in candidates

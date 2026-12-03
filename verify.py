@@ -8,6 +8,7 @@ from math import comb
 from pathlib import Path
 from random import Random
 
+from construct import ordered_columns, witness
 from decide import minimum
 
 
@@ -47,7 +48,7 @@ def lookup_for_queries(n, queries):
     # Use shorter blocks than the C++ search, retaining quadratic terms.
     e = n.bit_length() - 1
     block = 1 << ((e + 2) // 3)
-    products = array("I", odd_prefixes(n, block))
+    products = list(odd_prefixes(n, block))
     single = [0]
     pairs = [0]
     for u in range(1, block + 1):
@@ -143,8 +144,29 @@ def check_digit_algorithm():
     print("Finite digit algorithm agrees with the minima at e = 1 through 9.")
 
 
+def check_witnesses():
+    cases = range(3, 36)
+    for e in cases:
+        n = 1 << e
+        k = witness(e)
+        assert (k+1) % n == 0
+        c = (k+1) // n
+        x, y = arguments(e, c)
+        lookup = lookup_for_queries(n, (x, y, x-y))
+        assert binomial_mod(x, y, n, lookup) == n-1, e
+        if e % 2:
+            order = ordered_columns(e)
+            assert sorted(order) == list(range(1, e))
+            assert sorted((b-a) % e for a,b in zip(order, order[1:])) == list(range(1,e-1))
+            assert c < 1 << (3*e*(e-1)//2+1)
+    k = witness(3)
+    assert comb(8*k, k+1) % 8 == 7
+    print("Constructed witnesses: original congruences verified at e = 3 through 35.")
+
+
 if __name__ == "__main__":
     check_compression()
     check_minima()
     check_digit_algorithm()
+    check_witnesses()
     print("PASS: compression and solution checks.")

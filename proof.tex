@@ -17,9 +17,9 @@
 \begin{abstract}
 Let $a(n)$ be the first nonnegative $k$ with
 $\binom{nk}{k+1}\equiv-1\pmod n$, with value $-1$ if no such $k$
-exists. For $n=2^e$ we give a digit compression that makes the
-search finite and an exact algorithm using polynomially many
-arithmetic operations in $n$. We compute the minima at odd
+exists. We construct a solution for every $n=2^e$. We also
+give a digit compression and an exact minimum algorithm using
+polynomially many arithmetic operations in $n$. We compute the minima at odd
 exponents through $29$. We also prove that for $r\ge66$ every
 solution at $n=2^{2r+1}$ satisfies $k\ge 2^{3r+24}-1$.
 \end{abstract}
@@ -46,6 +46,12 @@ For $n=2^e$, $e\ge3$, any solution $k=nc-1$ can be replaced
 by one with $c'\le c$ and $c'<n^{2e-2}$. There is an exact
 digit algorithm for $a(n)$, including the value $-1$,
 using $O(e n^5)$ arithmetic operations.
+\end{theorem}
+
+\begin{theorem}\label{thm:witness}
+For every $e\ge1$ there is a solution at $n=2^e$. For odd
+$e\ge3$, the construction below gives $k=nc-1$ with
+$c<2^{3e(e-1)/2+1}$.
 \end{theorem}
 
 \begin{theorem}\label{thm:lower}
@@ -191,6 +197,108 @@ state, for each of $O(n)$ first digits. The weights can
 be tabulated in $O(en^2)$ arithmetic operations. This
 proves Theorem~\ref{thm:finite}.
 
+\section{A solution at every binary prime power}
+
+In \eqref{eq:quotient}, $O_{e-1}(d-1)=Z(d)$ because the
+arguments of the respective $U$-factors differ by one
+and $2^h d$ is even. We will take $E\equiv0\pmod n$,
+so $d\equiv-1\pmod n$. With $D\equiv2^s-1\pmod n$,
+the target condition $\binom{nA}{nc}\equiv-1\pmod n$
+then becomes
+\begin{equation}\label{eq:witness-target}
+ F(E)\equiv T_s
+ = \frac{Z(n-1)}{O_s(0)Z(2^s-1)}\pmod n.
+\end{equation}
+Both targets for $s=e-2,e-1$ are odd and differ by
+the highest bit. In fact,
+\[
+ \frac{O_{e-1}(0)Z(2^{e-1}-1)}
+      {O_{e-2}(0)Z(2^{e-2}-1)}
+ \equiv U(n/2-1)\frac{U(n-2)}{U(n/2-2)}
+ \equiv -(n/2-1)\equiv 1+n/2\pmod n .
+\]
+Here the $Z$-factors with $h\ge2$ cancel because their
+arguments coincide modulo $n$. The $h=1$ factors
+give the displayed ratio. The complete unit product
+gives $U(n-2)\equiv-1$, and
+$U(n/2-1)/U(n/2-2)=n/2-1$. The inverse of $1+n/2$
+is itself, so $T_{e-1}/T_{e-2}\equiv1+n/2$.
+
+To set the remaining bits, let $e=2m+1$ be odd. Take
+the permutation $1,m,2,m-1,\ldots$ of $1,\dots,m$,
+ending when all entries have been used. Its consecutive
+absolute differences are $m-1,m-2,\dots,1$: at each
+step one alternates between the least and greatest
+unused entries. Write the permutation as $a_1,\dots,a_m$.
+The following directed rotational terrace is a special case of
+the classical construction discussed in \cite{ollis-tripp}:
+\[
+ (a_1,\dots,a_m,\ a_m+m,\dots,a_1+m)
+\]
+contains every nonzero residue modulo $e$. Its directed
+differences are one sign of each $1,\dots,m-1$ in the
+first half, their negatives in the second half, and
+$m,-m$ at the junctions. Thus every nonzero difference
+occurs once. Cut the cycle at the edge of difference
+$-1$. The ordered residue classes of the resulting
+path have positive successive differences modulo $e$
+equal to $1,\dots,e-2$, each once.
+
+For $E$ place one bit at each of these residue classes,
+in the path order. Place the first bit at $e+a$, where
+$a$ is the first residue class. For each directed
+difference $j\in\{1,\dots,e-2\}$ choose its gap to be
+either $j$ or $j+e$. This preserves the required classes
+of the bits, and every one is at position at least $e$.
+Hence $E$ satisfies the column rule~\eqref{eq:columns}
+and is zero modulo $n$.
+
+Switching a gap from $j+e$ to $j$ multiplies $F(E)$ by
+$1+2^j$ modulo $2^{j+1}$. To prove this, split the bits
+at that gap into two integers $E_{\rm low},E_{\rm high}$.
+With the long gap, no window of $e$ bits sees both
+segments and $F(E)=F(E_{\rm low})F(E_{\rm high})$.
+The switch moves the upper segment down by $e$ bits.
+Its own $F$ does not change, because its lowest bit
+position stays at least $e-1$ and \eqref{eq:shift}
+makes $F(2^q x)$ constant for $q\ge e-1$.
+For a window seeing both segments with the short gap,
+write $a,b$ for their respective values in that window.
+If the last bit of the lower segment is at position
+$h$ within the window, then $2^{h+j}$ divides $b$, and
+the interaction in the odd products is
+\[
+ \frac{U(a+b)}{U(a)U(b)}
+   = \prod_{\substack{1\le u\le a\\u\ \rm odd}}(1+b/u)\pmod n .
+\]
+This follows by separating the odd factors through $b$
+from the translated odd factors after $b$. When $h\ge1$
+the product is $1$ modulo $2^{j+1}$. There is one window
+starting at the last bit of the lower segment, so $h=0$
+there. It has $a=1$ and $b\equiv2^j\pmod{2^{j+1}}$.
+Its interaction is $1+2^j$, proving the switch rule.
+
+Start with all gaps long and target $T_{e-2}$. For
+$j=1,\ldots,e-2$, if needed switch gap $j$ to make the
+residue agree modulo $2^{j+1}$. At each step the residue
+is odd and already agrees modulo $2^j$, so multiplication
+by $1+2^j$ changes precisely the bit needed. Subsequent
+steps leave this agreement intact. After the last step
+$F(E)\equiv T_{e-2}\pmod{2^{e-1}}$. The remaining bit
+selects between $s=e-2$ and $s=e-1$ in
+\eqref{eq:witness-target}.
+
+The largest bit position in $E$ is at most
+\[
+ 2e-1+\sum_{j=1}^{e-2}(j+e)=\frac{3e(e-1)}2 .
+\]
+Thus $c=2^s(E+1)/(n-1)<2^{3e(e-1)/2+1}$, since
+$2^s/(n-1)<1$ and $E+1\le2^{3e(e-1)/2+1}$.
+This proves the odd-exponent case of
+Theorem~\ref{thm:witness}. For even exponents use the
+solution of the preliminary note~\cite{previous}, and
+for $e=1$ use $k=1$.
+
 \section{A lower bound at odd exponents}
 
 Now let $n=2^e=2^{2r+1}$. If $c<n$, factor the binomial
@@ -320,6 +428,11 @@ harmonic-filter implementations reproduce the same
 lower-bound certificate. The minimum is $2^e c-1$
 for each listed exponent.
 
+The constructive program shortens the gaps in increasing order
+of $j$. The verifier checks the resulting witnesses in the
+original congruence for $3\le e\le35$, including by an exact
+integer binomial coefficient at $e=3$.
+
 Zhang Weizhi directed the investigation. OpenAI Codex
 developed the argument, wrote and ran the verification
 code, and drafted the materials. The proof and programs
@@ -331,6 +444,10 @@ review has been recorded.
 \href{https://oeis.org/A383505}{Sequence entry}.
 \bibitem{previous} W.~Zhang, \emph{Prime-power cases of OEIS A383505}
 (2026). \href{https://github.com/Thaumy810975/binomial-minus-one-prime-powers}{Proof and verification code}.
+\bibitem{ollis-tripp} M.~A. Ollis and T.~C. Tripp,
+\emph{The spectrum of group-based complete Latin squares},
+Electron. J. Combin. 26 (2019), no. 3, Paper P3.15.
+\href{https://doi.org/10.37236/8542}{doi:10.37236/8542}.
 \end{thebibliography}
 
 \end{document}
