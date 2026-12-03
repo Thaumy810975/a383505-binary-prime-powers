@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A finite search for the binary prime powers in OEIS A383505}
+\author{Zhang Weizhi\\Capital Medical University}
+\date{3 December 2026}
+\hypersetup{pdftitle={A finite search for the binary prime powers in OEIS A383505},pdfauthor={Zhang Weizhi}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $a(n)$ be the first nonnegative $k$ with
+$\binom{nk}{k+1}\equiv-1\pmod n$, with value $-1$ if no such $k$
+exists. For $n=2^e$ we give a digit compression that makes the
+search finite and an exact algorithm using polynomially many
+arithmetic operations in $n$. We compute the minima at odd
+exponents through $29$. We also prove that for $r\ge66$ every
+solution at $n=2^{2r+1}$ satisfies $k\ge 2^{3r+24}-1$.
+\end{abstract}
+
+\section{Statement and prior work}
+
+The definition is from Jason Bard's OEIS entry A383505~\cite{oeis}.
+We use $\binom{x}{y}=0$ when $x,y$ are nonnegative and $y>x$.
+The factorial identity
+\[
+ (k+1)\binom{nk}{k+1}=nk\binom{nk-1}{k}
+\]
+holds for $k\ge1$. For $n>1$, $k=0$ fails the congruence.
+Reducing the identity at a solution modulo $n$ shows that
+$n\mid k+1$. Write $k=nc-1$ with $c\ge1$. The preliminary
+note~\cite{previous} gives all even-exponent minima
+$a(2^{2r})=2^{2r}(2^r-1)-1$ and verifies the odd exponents
+through $13$. The values at $n=2,4$ are $1,3$, respectively:
+the first admissible candidate in each case succeeds, since
+$\binom22=1$ and $\binom{12}{4}=495$.
+
+\begin{theorem}\label{thm:finite}
+For $n=2^e$, $e\ge3$, any solution $k=nc-1$ can be replaced
+by one with $c'\le c$ and $c'<n^{2e-2}$. There is an exact
+digit algorithm for $a(n)$, including the value $-1$,
+using $O(e n^5)$ arithmetic operations.
+\end{theorem}
+
+\begin{theorem}\label{thm:lower}
+For $r\ge66$, every solution at $n=2^{2r+1}$ has
+$c\ge2^{r+23}$ and therefore $k\ge2^{3r+24}-1$.
+\end{theorem}
+
+\section{Odd coefficients and their digits}
+
+Fix $e\ge3$ and $n=2^e$. Write $c=2^s d$ with $d$ odd, and set
+\[
+ A=nc-1,\qquad D=A-c,\qquad E=(n-1)d-1.
+\]
+We have $A=2^{e+s}(d-1)+2^{e+s}-1$ and
+$D=2^s E+2^s-1$. In $\mathbb F_2[X]$, the polynomial
+$(1+X)^v$ is the product of $1+X^{2^j}$ over the one bits of
+$v$. By uniqueness of binary representation, $\binom{v}{w}$ is
+odd exactly when all the one bits of $w$ are also one bits of $v$.
+Thus $\binom{nA}{nc}$ is odd exactly when the one bits of
+$d$ occur in $nd-1=n(d-1)+(n-1)$.
+
+The bottom $e$ bits of $nd-1$ are all ones. Above them it
+has the digits of $d-1$, which is obtained from odd $d$ by
+clearing its lowest bit. Hence bit $e$ of $d$ must be zero,
+and for $i>e$ a one bit of $d$ requires another one bit
+$e$ places below it. Equivalently, for heights $\ell_i\ge0$,
+\begin{equation}\label{eq:columns}
+ d=1+\sum_{i=1}^{e-1}2^i(1+n+\cdots+n^{\ell_i-1}),
+ \qquad E=\sum_{i=1}^{e-1}2^i n^{\ell_i}.
+\end{equation}
+A height-zero sum in the first expression is empty.
+The second identity follows by multiplying the geometric
+sums by $n-1$ and using $\sum_{i=1}^{e-1}2^i=n-2$.
+Conversely, any heights in \eqref{eq:columns} give an odd
+coefficient. In base $n$, the digits of $E$ are even and
+partition its $e-1$ individual bits among the digit positions.
+Each bit of weight $2^i$ for $1\le i<e$ occurs at exactly one
+position, with no other bits.
+
+\section{Unit factorials and compression}
+
+Define $U(x)$ as the product of all positive odd integers at most
+$x$, reduced modulo $n$. In a complete period of length $n$, the
+odd residues have product $1$. To see this, pair each unit with
+its inverse. The self-inverse residues are $1,-1,1+n/2,-1+n/2$.
+For odd $z$, one of $z-1,z+1$ is divisible by exactly one
+factor of $2$, so $z^2\equiv1\pmod n$ requires $z\equiv\pm1
+\pmod{n/2}$, giving precisely the four listed residues. Their
+product is $1$ modulo $n$. Thus $U$ depends only on the residue
+of its argument.
+
+Write $F(x)$ for the odd part of $x!$ modulo $n$.
+Grouping factors by their valuations gives
+\[
+ F(x)=\prod_{j\ge0}U(\lfloor x/2^j\rfloor).
+\]
+All sufficiently late factors are $1$. For $x\ge0$ set
+\[
+ Z(x)=\prod_{h=1}^{e-1}U(2^h x),\qquad
+ O_s(x)=\prod_{h=1}^{\min(s,e-1)}U(2^h(x+1)-1).
+\]
+The shift identities are
+\begin{equation}\label{eq:shift}
+ F(2^q x)=F(x)Z(x)\quad(q\ge e-1),\qquad
+ F(2^s x+2^s-1)=F(x)O_s(x)\quad(s\ge0).
+\end{equation}
+In each product for $F$, the factors with index at least the
+shift length give $F(x)$. Earlier indices contribute the
+displayed products, since an argument of the extra factor
+is $0$ or $-1$ modulo $n$ when $h\ge e$. In both cases its
+$U$-value is $1$.
+
+In the odd-coefficient case, the $2$-power factors cancel
+in the factorial quotient, leaving $F(nA)/(F(nc)F(nD))$.
+Applying \eqref{eq:shift} to $A,D,c$ gives
+\begin{equation}\label{eq:quotient}
+ \binom{nA}{nc}\equiv
+ \frac{d^{-1}O_{e-1}(d-1) Z(n-1)}
+ {Z(d)F(E)O_s(E)Z(D)}\pmod n .
+\end{equation}
+Indeed, $F(d-1)/F(d)=d^{-1}$ for odd $d$ and
+$A\equiv n-1\pmod n$. All factors on the right except
+$F(E)$ depend only on $s$ and the first base-$n$ digit
+of $E$, because $d\equiv-1-E\pmod n$.
+
+If $s\ge e-1$, the $O_s(E)$ term is constant, while the
+bottom $e-1$ bits of $D$ are all ones, so $Z(D)=Z(n-1)$.
+We may replace $s$ by $e-1$ whenever it is larger. Next
+consider the product for $F(E)$. If $a,b$ are successive
+base-$n$ digits in order from low to high, all $e$ factors
+starting in digit $a$ have product
+\[
+ W(a,b)=
+ \prod_{h=0}^{e-1}U\bigl(\lfloor a/2^h\rfloor+
+                   2^{e-h}(b\bmod 2^h)\bigr).
+\]
+This follows by taking the $e$ low bits of the shifted
+argument of $U$. After the highest nonzero digit use $b=0$.
+In a run of two or more zero digits, deletion of one zero
+only removes a factor $W(0,0)=1$. It keeps the first digit
+fixed, including when the first digit is zero. It also
+preserves the column condition in \eqref{eq:columns}, because
+every nonzero digit is retained with its bits intact.
+
+After shortening all such runs there are at most $e-1$
+nonzero digits and at most $e-1$ zero digits, since each
+remaining zero is followed by a nonzero digit. Let $E'$
+denote the result and put $d'=(E'+1)/(n-1)$. The column
+condition shows that $d'$ is an odd integer of the form
+\eqref{eq:columns}. Deletions only move nonzero digits
+downward, so $E'\le E$. With $s'=\min(s,e-1)$ both changes
+preserve \eqref{eq:quotient} and give $c'=2^{s'}d'\le c$.
+Since $E'+1\le n^{2e-2}$,
+\[
+ c'\le 2^{e-1}\frac{n^{2e-2}}{n-1}< n^{2e-2}.
+\]
+
+\subsection{Computing the minimum}
+
+For each possible first digit of $E$, compute from
+\eqref{eq:quotient} the required residue of $F(E)$ for
+each $s=0,\ldots,e-1$. Process the digits of $E$ in order
+from low to high, for at most $2e-2$ digits. At each
+length a state records the mask of used columns, the
+last digit $a$, and the accumulated product of $W$-factors
+before counting the windows that start in $a$. On appending
+$b$ multiply the product by $W(a,b)$. The next digit is a
+subset of the unused column bits, with zero allowed only
+after a nonzero digit. Once all bits are used, finish
+with $W(a,0)$ and compare the result with the target residues.
+
+For a fixed length and state, keep the least partial $E$.
+The same suffixes are permitted from equal states and
+produce the same final $F(E)$. Appending a common suffix
+adds the same higher-place contribution to both partial
+values. Thus retaining the least partial value suffices.
+For each accepted terminal value take
+$c=2^s(E+1)/(n-1)$, then minimize $nc-1$. If no terminal
+matches, \eqref{eq:quotient} and the compression prove
+that no solution exists. Each of $O(e)$ lengths has
+$O(n^3)$ states with at most $O(n)$ transitions per
+state, for each of $O(n)$ first digits. The weights can
+be tabulated in $O(en^2)$ arithmetic operations. This
+proves Theorem~\ref{thm:finite}.
+
+\section{A lower bound at odd exponents}
+
+Now let $n=2^e=2^{2r+1}$. If $c<n$, factor the binomial
+coefficient using the products
+\[
+ \binom{nA}{nc}=(-1)^c P\prod_{j=1}^e R_j,\qquad
+ P=\prod_{u=1}^{c}(1-nc/u),\qquad
+ R_j=\prod_{\substack{1\le u\le 2^j c\\u\ \mathrm{odd}}}
+             (1+2^j D/u).
+\]
+The first product comes from $\binom Ac$. Each ratio for
+scaling both arguments by $2$ keeps the odd denominators
+after the even factors are canceled. Every factor lies in
+$\mathbb Z_{(2)}$, the rationals with odd denominator after
+reduction. If $c$ is even, the corrections in $P$ are
+multiples of $4$ because $v_2(u)\le e-1$ and $2\mid c$.
+In $R_1$ the $c$ factors are all $-1$ modulo $4$, because
+$D$ is odd. Later ratios are $1$ modulo $4$. Hence the
+coefficient is $1$ modulo $4$ and this case fails.
+
+For odd $c$ put $t=\lfloor\log_2 c\rfloor$. Only the
+denominator $2^t$ gives valuation $e-t$ to a correction
+in $P$, and every other correction has larger valuation.
+Expanding the product gives $v_2(P-1)=e-t$.
+If $c=n-1$, then $n\mid D$, every $R_j$ is $1$ modulo $n$,
+and $P$ differs from $1$ modulo $n$. In the remaining cases
+put $b=v_2(c+1)<e$, so $v_2(D)=b$. In $R_1$ each correction
+has valuation $b+1$. There are $c$ of them, so after scaling
+by $2^{b+1}$ their sum is odd. All higher-order terms and
+corrections from later ratios are multiples of $2^{b+2}$.
+Thus $v_2(\prod_jR_j-1)=b+1$. If $e-t\ne b+1$, the
+valuation of $P\prod_jR_j-1$ is the smaller number, below
+$e$ for $t\ge1$. For $t=0$, one has $c=1$ and $b=1$, so
+the smaller number is also below $e$. A solution must
+therefore satisfy $t+b=e-1=2r$.
+
+As $b\le t+1$, this requires $t\ge r$. Equality would
+give $b=r$, with no eligible odd multiple of $2^r$ in
+$(2^r,2^{r+1}]$ for $c+1$. Write $t=r+d$ and $b=r-d$
+with $d\ge1,b\ge1$, and $c=q2^b-1$, where
+$2^{2d}<q<2^{2d+1}$ and $q$ is odd. For $1\le h\le b$,
+take the linear expansion of $P\prod R_j$ modulo
+$2^{b+1+h}$, since every correction has valuation at
+least $b+1$. Set $L(V)=\sum_{1\le u\le V,\ u\ {\rm odd}}u^{-1}$.
+After dividing by $2^{b+1}$, the $P$ contribution
+is $\sum_{i=0}^{h-1}2^i L(\lfloor c/2^{t-i}\rfloor)$
+modulo $2^h$, using $-c\equiv1\pmod{2^h}$. The $R_j$
+contribution is $-q2^{j-1} L(2^jc)$, and $j>h$ contributes
+zero. For $j\le h$, the interval through $2^j(c+1)$ is
+a union of complete periods modulo $2^{h-j+1}$. Its odd
+inverse sum is zero by negation for modulus at least
+four. For modulus two the length is divisible by four,
+so the number of odd terms is even. Reflection through
+$2^j(c+1)$ sends the omitted last $2^j$ integers to the
+opposite residues, hence $L(2^j c)\equiv L(2^j-1)$ in
+that modulus.
+
+Every solution therefore satisfies the finite congruence
+\begin{equation}\label{eq:filter}
+ \sum_{i=0}^{h-1}2^i L(V_i)
+ \equiv q\sum_{j=1}^h2^{j-1}L(2^j-1)\pmod{2^h},
+ \qquad
+ V_i=
+ \begin{cases}
+ \lfloor q/2^{2d-i}\rfloor,&i<2d,\\
+ q2^{i-2d}-1,&i\ge2d .
+ \end{cases}
+\end{equation}
+The formula for $V_i$ is obtained from $\lfloor c/2^{t-i}\rfloor$
+by substituting $c=q2^b-1$ and using oddness of $q$ and
+$i<h\le b$. At precision $h=d$ the left sum depends only
+on the highest $d$ bits of $q$. The multiplier of $q$ on
+the right is odd, so those bits determine the lowest $d$
+bits, leaving one middle bit. This enumerates all candidates
+at that precision. Increasing $h$ only filters that list.
+The independent implementation starts at $h=d+1$ instead,
+where the highest and lowest $d+1$ bits overlap by one bit.
+Both use the periodicity of inverse residues to evaluate $L$.
+
+The two programs give the same certificate: for each
+$d=1,\ldots,22$ a precision $h$ rules out every candidate,
+with $\max(d+h)=66$. Thus for $r\ge66$ all solutions
+with $c<n$ have $t\ge r+23$ and $c\ge 2^{r+23}$.
+For $c\ge n$ the same lower bound follows from
+$2r+1\ge r+23$. This proves Theorem~\ref{thm:lower}.
+
+\section{Exact values and verification}
+
+The supplied C++ search scans $c$ in increasing order.
+It uses the parity test and the valuation test above, then
+compares the odd factorial quotient with $-1$ at the
+required precision. Its precision-$m$ table for $m\ge3$
+uses blocks of length $T=2^{\lceil m/2\rceil}$ in one
+period of $U$. In the block starting at $aT$, the product
+through its first $z$ locations is
+\[
+ U(z)\left(1+aT\sum_{\substack{1\le u\le z\\u\ \mathrm{odd}}}u^{-1}\right)
+ \pmod{2^m},
+\]
+since $T^2\equiv0\pmod{2^m}$. For the full block the
+inverse sum is zero modulo $2^m/T$ by negation in full
+periods, or by parity if $2^m/T=2$ and $T\ge4$. Thus
+the complete blocks only contribute powers of $U(T)$.
+The program needs only $O(2^{m/2})$ table entries.
+Finding a successful $c$ while scanning certifies its
+minimality. The finite cap in the supplied C++ run
+covers all the displayed successes. The digit algorithm
+implements the global decision bound of Theorem~\ref{thm:finite}.
+
+\begin{center}
+\begin{tabular}{r|rrrr}
+$e$&15&17&19&21\\ \hline
+least $c$&38530&17851&85483&63519\\[2pt]
+$e$&23&25&27&29\\ \hline
+least $c$&8636690&59285142&276731916&191667385
+\end{tabular}
+\end{center}
+
+The independent Python verifier scans every $c$ up
+through the listed minima for odd $3\le e\le21$ using
+full period tables. It checks the later witnesses using
+smaller translated blocks with terms retained through
+quadratic order. It also compares the original and compressed
+coefficients on structured digit patterns and checks that the
+digit algorithm returns the known minima for $1\le e\le9$. The two
+harmonic-filter implementations reproduce the same
+lower-bound certificate. The minimum is $2^e c-1$
+for each listed exponent.
+
+Zhang Weizhi directed the investigation. OpenAI Codex
+developed the argument, wrote and ran the verification
+code, and drafted the materials. The proof and programs
+are supplied for independent review. No independent human
+review has been recorded.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} J.~Bard, OEIS sequence A383505 (2025).
+\href{https://oeis.org/A383505}{Sequence entry}.
+\bibitem{previous} W.~Zhang, \emph{Prime-power cases of OEIS A383505}
+(2026). \href{https://github.com/Thaumy810975/binomial-minus-one-prime-powers}{Proof and verification code}.
+\end{thebibliography}
+
+\end{document}
